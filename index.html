@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>黄小西AI智能体 × 高德 · 用户全旅程体验对比</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;background:#f8f9fc;color:#1a1a2e;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+/* ---- Hero ---- */
+.hero{background:linear-gradient(135deg,#0f0c29 0%,#302b63 50%,#24243e 100%);color:#fff;padding:48px 24px 40px;text-align:center;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 50%,rgba(124,58,237,0.15) 0%,transparent 50%),radial-gradient(circle at 70% 50%,rgba(13,148,136,0.12) 0%,transparent 50%);pointer-events:none}
+.hero *{position:relative;z-index:1}
+.hero h1{font-size:28px;font-weight:700;letter-spacing:1px;margin-bottom:8px}
+.hero .sub{font-size:15px;color:rgba(255,255,255,0.7);margin-bottom:16px}
+.brand-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.brand-tag{padding:5px 16px;border-radius:20px;font-size:13px;font-weight:600}
+.brand-hxx{background:rgba(124,58,237,0.25);border:1px solid rgba(124,58,237,0.5);color:#c4b5fd}
+.brand-gd{background:rgba(13,148,136,0.25);border:1px solid rgba(13,148,136,0.5);color:#5eead4}
+.brand-x{font-size:16px;color:rgba(255,255,255,0.5);font-weight:700}
+.hero-stats{display:flex;justify-content:center;gap:32px;margin-top:24px;flex-wrap:wrap}
+.hero-stat{text-align:center}
+.hero-stat .val{font-size:28px;font-weight:700;color:#c4b5fd}
+.hero-stat .lbl{font-size:11px;color:rgba(255,255,255,0.55);margin-top:2px}
+
+/* ---- Container ---- */
+.container{width:100%;padding:0 20px 48px}
+
+/* ---- Phase ---- */
+.phase{margin-top:36px}
+.phase-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding:0 4px}
+.phase-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.phase-icon.p1{background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff}
+.phase-icon.p2{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff}
+.phase-icon.p3{background:linear-gradient(135deg,#0d9488,#14b8a6);color:#fff}
+.phase-info h2{font-size:18px;font-weight:700}
+.phase-info .desc{font-size:12px;color:#6b7280}
+
+/* ---- Scene Card ---- */
+.scene{display:grid;grid-template-columns:1fr 48px 1fr;gap:0;margin-bottom:18px;align-items:stretch}
+.card{border-radius:12px;padding:18px 20px;position:relative;transition:transform 0.15s}
+.card:hover{transform:translateY(-2px)}
+.card-old{background:#fff;border:1px solid #fecaca;border-left:4px solid #ef4444}
+.card-new{background:#fff;border:1px solid #bbf7d0;border-left:4px solid #16a34a}
+
+.card-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.card-emoji{font-size:20px}
+.card-title{font-size:14px;font-weight:600;flex:1}
+.card-tag{font-size:10px;padding:2px 10px;border-radius:12px;font-weight:600;white-space:nowrap}
+.tag-old{background:#fef2f2;color:#dc2626}
+.tag-new{background:#f0fdf4;color:#16a34a}
+
+.card-body{font-size:12.5px;color:#4b5563;line-height:1.75}
+.card-body .hl{color:#1a1a2e;font-weight:600}
+.card-body .pain{color:#dc2626;font-weight:500}
+.card-body .gain{color:#059669;font-weight:500}
+
+.card-quote{margin-top:10px;padding:8px 12px;border-radius:8px;font-size:12px;line-height:1.65;font-style:italic}
+.card-old .card-quote{background:#fef2f2;color:#991b1b;border-left:3px solid #fca5a5}
+.card-new .card-quote{background:#f0fdf4;color:#166534;border-left:3px solid #86efac}
+
+.uplift{margin-top:12px;padding:8px 14px;border-radius:8px;background:linear-gradient(90deg,rgba(124,58,237,0.06),rgba(13,148,136,0.06));border:1px solid rgba(124,58,237,0.12)}
+.uplift-label{font-size:10px;color:#9ca3af;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+.uplift-metrics{display:flex;gap:16px;flex-wrap:wrap}
+.metric{display:flex;align-items:baseline;gap:4px}
+.metric-val{font-size:18px;font-weight:700;color:#7c3aed}
+.metric-unit{font-size:10px;color:#6b7280}
+
+/* ---- VS Connector ---- */
+.vs-col{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.vs-line{width:2px;flex:1;background:linear-gradient(180deg,#e5e7eb,#d1d5db,#e5e7eb)}
+.vs-badge{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0;z-index:1}
+.vs-badge.b1{background:linear-gradient(135deg,#2563eb,#3b82f6)}
+.vs-badge.b2{background:linear-gradient(135deg,#7c3aed,#a78bfa)}
+.vs-badge.b3{background:linear-gradient(135deg,#0d9488,#14b8a6)}
+
+/* ---- Summary ---- */
+.summary{margin-top:40px;border-radius:16px;overflow:hidden;border:2px solid rgba(124,58,237,0.2)}
+.summary-head{background:linear-gradient(135deg,#302b63,#24243e);color:#fff;padding:20px 24px;text-align:center}
+.summary-head h2{font-size:18px;font-weight:700;margin-bottom:4px}
+.summary-head p{font-size:12px;color:rgba(255,255,255,0.6)}
+.summary-body{display:grid;grid-template-columns:1fr 1fr;background:#fff}
+.summary-col{padding:24px}
+.summary-col+.summary-col{border-left:1px solid #f3f4f6}
+.summary-col h3{font-size:14px;font-weight:700;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid}
+.summary-col.user h3{color:#2563eb;border-color:rgba(37,99,235,0.2)}
+.summary-col.biz h3{color:#0d9488;border-color:rgba(13,148,136,0.2)}
+.s-item{display:flex;gap:10px;margin-bottom:10px;font-size:12.5px;line-height:1.65;color:#4b5563}
+.s-dot{flex-shrink:0;width:7px;height:7px;border-radius:50%;margin-top:7px}
+.s-dot.blue{background:#2563eb}
+.s-dot.teal{background:#0d9488}
+.s-item b{color:#1a1a2e}
+
+/* ---- Scale Vision ---- */
+.scale{margin-top:32px;border-radius:16px;background:#fff;border:1px solid #e5e7eb;padding:24px}
+.scale h2{font-size:16px;font-weight:700;text-align:center;margin-bottom:20px}
+.scale-flow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.scale-node{padding:10px 18px;border-radius:10px;font-size:12px;font-weight:600;text-align:center;min-width:120px}
+.sn-1{background:linear-gradient(135deg,rgba(124,58,237,0.15),rgba(124,58,237,0.08));border:1px solid rgba(124,58,237,0.3);color:#7c3aed}
+.sn-2{background:linear-gradient(135deg,rgba(13,148,136,0.15),rgba(13,148,136,0.08));border:1px solid rgba(13,148,136,0.3);color:#0d9488}
+.sn-3{background:linear-gradient(135deg,rgba(37,99,235,0.15),rgba(37,99,235,0.08));border:1px solid rgba(37,99,235,0.3);color:#2563eb}
+.sn-4{background:linear-gradient(135deg,rgba(217,119,6,0.15),rgba(217,119,6,0.08));border:1px solid rgba(217,119,6,0.3);color:#d97706}
+.scale-arrow{font-size:18px;color:#9ca3af}
+.scale-sub{font-size:10px;color:#9ca3af;font-weight:400;display:block;margin-top:2px}
+
+/* ---- Footer ---- */
+.footer{text-align:center;padding:24px;font-size:11px;color:#9ca3af}
+
+/* ---- Inline Detail Panel ---- */
+.main-wrapper {
+  display: flex;
+  max-width: 1100px;
+  margin: 0 auto;
+  transition: max-width 0.3s ease, gap 0.3s ease;
+  align-items: flex-start;
+  gap: 0;
+}
+.inline-detail-panel {
+  display: none;
+  width: 600px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  border: 1px solid #e5e7eb;
+  flex-shrink: 0;
+  position: sticky;
+  top: 32px;
+  max-height: calc(100vh - 64px);
+  flex-direction: column;
+  overflow: hidden;
+}
+.drawer-header {
+  padding: 20px;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f8f9fc;
+}
+.drawer-header h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+.drawer-close {
+  background: none;
+  border: none;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  color: #6b7280;
+  transition: color 0.2s;
+}
+.drawer-close:hover {
+  color: #dc2626;
+}
+.drawer-content {
+  padding: 30px;
+  overflow-y: auto;
+  flex: 1;
+}
+.drawer-section {
+  margin-bottom: 32px;
+}
+.drawer-section h4 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #2563eb;
+  margin-bottom: 16px;
+  padding-left: 10px;
+  border-left: 4px solid #2563eb;
+}
+.drawer-section p {
+  font-size: 14px;
+  color: #4b5563;
+  margin-bottom: 16px;
+  line-height: 1.7;
+}
+.drawer-section ul {
+  padding-left: 24px;
+  margin-bottom: 16px;
+}
+.drawer-section li {
+  font-size: 14px;
+  color: #4b5563;
+  margin-bottom: 10px;
+  line-height: 1.7;
+}
+.drawer-img {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+/* Detail Mode State */
+body.detail-mode .main-wrapper {
+  max-width: 1600px;
+  gap: 40px;
+  height: 100vh;
+  overflow: hidden;
+  background: #f8f9fc;
+}
+body.detail-mode .inline-detail-panel {
+  display: flex;
+  animation: slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  height: 100vh;
+  top: 0;
+  max-height: 100vh;
+  border-radius: 0;
+  border-right: none;
+  border-top: none;
+  border-bottom: none;
+}
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+body.detail-mode .hero,
+body.detail-mode .summary,
+body.detail-mode .scale,
+body.detail-mode .footer,
+body.detail-mode .phase-header {
+  display: none;
+}
+body.detail-mode .phase {
+  display: none;
+  margin-top: 0;
+}
+body.detail-mode .container {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center; /* 垂直居中 */
+  height: 100vh;
+  overflow-y: hidden; /* 取消滚动，完全居中 */
+  padding: 0; /* 移除之前的 padding */
+}
+body.detail-mode .phase.active {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+body.detail-mode .scene {
+  display: none;
+  margin-bottom: 0;
+}
+body.detail-mode .scene.active {
+  display: flex;
+  flex-direction: column; /* 上下结构 */
+  align-items: center;
+  max-width: 500px;
+  width: 100%;
+}
+body.detail-mode .vs-col {
+  flex-direction: row;
+  height: 40px;
+  width: 100%;
+  padding: 12px 0;
+}
+body.detail-mode .vs-line {
+  height: 2px;
+  width: auto;
+  flex: 1;
+  background: linear-gradient(90deg, #e5e7eb, #d1d5db, #e5e7eb);
+}
+body.detail-mode .card {
+  width: 100%;
+}
+
+/* ---- Responsive ---- */
+@media(max-width:768px){
+  .scene{grid-template-columns:1fr;gap:0}
+  .vs-col{flex-direction:row;padding:8px 0;justify-content:flex-start;gap:8px}
+  .vs-line{width:auto;height:2px;flex:1}
+  .summary-body{grid-template-columns:1fr}
+  .summary-col+.summary-col{border-left:none;border-top:1px solid #f3f4f6}
+  .scale-flow{flex-direction:column}
+  .scale-arrow{transform:rotate(90deg)}
+  .hero h1{font-size:22px}
+  .hero-stats{gap:16px}
+}
+</style>
+
+<!-- ============ Hero ============ -->
+<div class="hero">
+  <h1>黄小西AI智能体 × 高德地图</h1>
+  <div class="sub">用户全旅程体验对比 — 从"导航即关"到"全程智能伴游"</div>
+  <div class="brand-row">
+    <span class="brand-tag brand-hxx">黄小西景区智能体</span>
+    <span class="brand-x">x</span>
+    <span class="brand-tag brand-gd">高德地图</span>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="val">12</div><div class="lbl">核心体验场景</div></div>
+    <div class="hero-stat"><div class="val">10x</div><div class="lbl">决策效率提升</div></div>
+    <div class="hero-stat"><div class="val">3-5x</div><div class="lbl">二销转化提升</div></div>
+    <div class="hero-stat"><div class="val">20-70x</div><div class="lbl">行中活跃时长</div></div>
+  </div>
+</div>
+
+<div class="main-wrapper">
+<div class="container">
+
+<!-- ============ PHASE 1: 行前 ============ -->
+<div class="phase">
+  <div class="phase-header">
+    <div class="phase-icon p1">1</div>
+    <div class="phase-info"><h2>PHASE 1 · 行前规划</h2><div class="desc">出发前1-3天 — 信息获取 → 心智预埋 → 交通准备</div></div>
+  </div>
+
+  <!-- S1 信息获取 -->
+  <div class="scene">
+    <div class="card card-old">
+      <div class="card-head"><span class="card-emoji">😩</span><span class="card-title">攻略获取：五App拼凑</span><span class="card-tag tag-old">传统模式</span></div>
+      <div class="card-body">
+        小红书搜攻略 → 携程买票 → 高德查路线 → 天气App看天气 → 大众点评查餐厅<br>
+        <span class="pain">信息碎片化严重，决策耗时30分钟+，反复在5个App间跳转</span>
+      </div>
+      <div class="card-quote">游客真实心声："光是搜攻略就搞了半小时，各种信息互相矛盾，不知道该信哪个"</div>
+    </div>
+    <div class="vs-col"><div class="vs-line"></div><div class="vs-badge b1">01</div><div class="vs-line"></div></div>
+    <div class="card card-new" id="card-ai-planning" style="cursor: pointer; outline: 2px solid #3b82f6;" title="点击查看落地与对接方案">
+      <div class="card-head"><span class="card-emoji">🤖</span><span class="card-title">AI一站式规划：一个对话框搞定</span><span class="card-tag tag-new">智能体模式</span></div>
+      <div class="card-body">
+        高德搜"荔波小七孔" → 点击"官方AI伴游" → 对话式问答完成全部规划：<span class="hl">路线推荐 + 实况天气 + 官方特价门票一键购买</span>
+      </div>
+      <div class="card-quote">"后天带孩子去小七孔，走哪个门进好？" → AI秒回最优路线 + 天气 + 特价票</div>
+      <div class="uplift"><div class="uplift-label">体验提升</div><div class="uplift-metrics"><div class="metric"><span class="metric-val">10x</span><span class="metric-unit">决策效率</span></div><div class="metric"><span class="metric-val">3min</span><span class="metric-unit">完成全部规划</span></div><div class="metric"><span class="metric-val">+45%</span><span class="metric-unit">官方渠道购票率</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- S2 行中钩子 -->
+  <div class="scene">
+    <div class="card card-old">
+      <div class="card-head"><span class="card-emoji">🤷</span><span class="card-title">行中无预期：到了再说</span><span class="card-tag tag-old">传统模式</span></div>
+      <div class="card-body">
+        买完票就结束了。到了景区该打开哪个App？需不需要租讲解器？完全没有概念<br>
+        <span class="pain">到了景区后打开微信小程序或其他App，高德彻底"失联"</span>
+      </div>
+    </div>
+    <div class="vs-col"><div class="vs-line"></div><div class="vs-badge b1">02</div><div class="vs-line"></div></div>
+    <div class="card card-new" id="card-ai-hook" style="cursor: pointer; outline: 2px solid #3b82f6;" title="点击查看行中特权心智预埋方案">
+      <div class="card-head"><span class="card-emoji">🔓</span><span class="card-title">"行中特权"心智预埋</span><span class="card-tag tag-new">智能体模式</span></div>
+      <div class="card-body">
+        POI页显示解锁钩子：<span class="hl">"到达小七孔后，打开高德即可解锁：免费AI导游 + 实时避坑 + 独家优惠"</span><br>
+        <span class="gain">用户产生"不用就亏了"的心理，确保到了景区还会打开高德</span>
+      </div>
+      <div class="uplift"><div class="uplift-label">体验提升</div><div class="uplift-metrics"><div class="metric"><span class="metric-val">+60%</span><span class="metric-unit">行中高德打开率</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- S3 停车 -->
+  <div class="scene">
+    <div class="card card-old">
+      <div class="card-head"><span class="card-emoji">🅿️</span><span class="card-title">停车盲区：到了才发现没位</span><span class="card-tag tag-old">传统模式</span></div>
+      <div class="card-body">
+        自驾到景区门口 → 发现东门停车场满了 → 调头找其他停车场 → 堵在山路上30分钟<br>
+        <span class="pain">旺季景区停车是"第一道噩梦"，还没进园心态就崩了</span>
+      </div>
+    </div>
+    <div class="vs-col"><div class="vs-line"></div><div class="vs-badge b1">03</div><div class="vs-line"></div></div>
+    <div class="card card-new" id="card-ai-parking" style="cursor: pointer; outline: 2px solid #3b82f6;" title="点击查看智能停车导引落地与对接方案">
+      <div class="card-head"><span class="card-emoji">🚗</span><span class="card-title">智能停车导引：未到先知</span><span class="card-tag tag-new">智能体模式</span></div>
+      <div class="card-body">
+        距景区5km时智能体主动推送：<span class="hl">"东门停车场已满(352/350)，建议前往西门停车场，剩余128个车位，距您8分钟车程"</span><br>
+        <span class="gain">融合高德实时路况 + 景区停车数据，到达前就锁定最优停车方案</span>
+      </div>
+      <div class="uplift"><div class="uplift-label">体验提升</div><div class="uplift-metrics"><div class="metric"><span class="metric-val">-30min</span><span class="metric-unit">找车位时间</span></div><div class="metric"><span class="metric-val">0</span><span class="metric-unit">到场即停</span></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PHASE 2: 行中 ============ -->
+<div class="phase">
+  <div class="phase-header">
+    <div class="phase-icon p2">2</div>
+    <div class="phase-info"><h2>PHASE 2 · 行中游览</h2><div class="desc">园内2-6小时 — 进入景区 → 沉浸游览 → 交通接驳 → 消费闭环</div></div>
+  </div>
+
+  <!-- S4 到达 -->
+  <div class="scene">
+    <div class="card card-old">
+      <div class="card-head"><span class="card-emoji">😵</span><span class="card-title">到达即懵：不知道从何走起</span><span class="card-tag tag-old">传统模式</span></div>
+      <div class="card-body">
+        到达东门 → 看褪色导览牌 → 排队问工作人员 → 花30元租电子讲解器<br>
+        <span class="pain">进入景区第一刻就产生迷茫和焦虑，体验起点为负分</span>
+      </div>
+    </div>
+    <div class="vs-col"><div class="vs-line"></div><div class="vs-badge b2">04</div><div class="vs-line"></div></div>
+    <div class="card card-new" id="card-ai-welcome" style="cursor: pointer; outline: 2px solid #3b82f6;" title="点击查看导游主动迎接落地与对接方案">
+      <div class="card-head"><span class="card-emoji">✨</span><span class="card-title">30秒Wow Moment：导游主动迎接</span><span class="card-tag tag-new">智能体模式</span></div>
+      <div class="card-body">
+        LBS自动检测到进入园区 → 黄小西智能体主动弹出欢迎：<span class="hl">"欢迎到达东门！当前舒适度：宽松。为您推荐3.5小时东门进→西门出的不走回头路路线"</span><br>
+        <span class="gain">不需要任何操作，服务主动找人——"一进门就有专属导游在等你"</span>
+      </div>
+      <div class="uplift"><div class="uplift-label">体验提升</div><div class="uplift-metrics"><div class="metric"><span class="metric-val">0→1</span><span class="metric-unit">智能伴游体验</span></div><div class="metric"><span class="metric-val">30s</span><span class="metric-unit">首次Wow时刻</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- S5 景点讲解 -->
+  <div class="scene">
+    <div class="card card-old">
+      <div class="card-head"><span class="card-emoji">📸</span><span class="card-title">走马观花：拍照即走</span><span class="card-tag tag-old">传统模式</span></div>
+      <div class="card-body">
+        到拉雅瀑布 → "哇好大的瀑布" → 拍张照 → 走了。不知道叫什么名字、什么故事、最佳拍照点在哪<br>
+        <span class="pain">花几百块门票，对景区一无所知，典型的"到此一游"式消费</span>
+      </div>
+    </div>
+    <div class="vs-col"><div class="vs-line"></div><div class="vs-badge b2">05</div><div class="vs-line"></div></div>
+    <div class="card card-new" id="card-ai-guide" style="cursor: pointer; outline: 2px solid #3b82f6;" title="点击查看沉浸式伴游落地与对接方案">
+      <div class="card-head"><span class="card-emoji">🎧</span><span class="card-title">沉浸式伴游：边走边听边懂</span><span class="card-tag tag-new">智能体模式</span></div>
+      <div class="card-body">
+        靠近景点50米 → LBS自动推送讲解卡片：<span class="hl">"拉雅瀑布 · 今日降雨后水量极大 · 观景台右侧可拍彩虹"</span> → 一键播放专业语音讲解<br>
+        <span class="gain">把人均2000元私导体验变为AI零成本服务，日更实况让每次来都有新体验</span>
+      </div>
+      <div class="uplift"><div class="uplift-label">体验提升</div><div class="uplift-metrics"><div class="metric"><span class="metric-val">2x</span><span class="metric-unit">游览深度</span></div><div class="metric"><span class="metric-val">+40%</span><span class="metric-unit">停留时长</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- S6 拍照打卡 -->
+  <div class="scene">
+    <div class="card card-old">
+      <div class="card-head"><span class="card-emoji">🤳</span><span class="card-title">打卡困难：人从众，拍不到好照片</span><span class="card-tag tag-old">传统模式</span></div>
+      <div class="card-body">
+        小七孔古桥挤满了人 → 拍不到无人空镜 → 只能拍到满屏人头 → 发朋友圈都嫌丑<br>
+        <span class="pain">旺季热门打卡点体验极差，"来都来了"但拍不到满意照片</span>
+      </div>
+    </div>
+    <div class="vs-col"><div class="vs-line"></div><div class="vs-badge b2">06</div><div class="vs-line"></div></div>
+    <div class="card card-new" id="card-ai-photo" style="cursor: pointer; outline: 2px solid #3b82f6;" title="点击查看机位推荐落地与对接方案">
+      <div class="card-head"><span class="card-emoji">📍</span><span class="card-title">AI机位推荐 + 错峰引导</span><span class="card-tag tag-new">智能体模式</span></div>
+      <div class="card-body">
+        智能体结合实时人流数据推送：<span class="hl">"小七孔古桥当前拥挤(8/10)，建议14:30后前往(预计降至4/10)。附近冷门机位推荐：水上森林栈道尽头，光影绝佳"</span><br>
+        <span class="gain">每个游客都能拍到"大片级"照片，社交传播动力翻倍</span>
+      </div>
+      <div class="uplift"><div class="uplift-label">体验提升</div><div class="uplift-metrics"><div class="metric"><span class="metric-val">+80%</span><span class="metric-unit">打卡满意度</span></div><div class="metric"><span class="metric-val">分流</span><span class="metric-unit">缓解热门景点压力</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- S7 穿梭巴士 -->
+  <div class="scene">
+    <div class="card card-old">
+      <div class="card-head"><span class="card-emoji">🚌</span><span class="card-title">穿梭巴士盲等：纸质时刻表 + 空座浪费</span><span class="card-tag tag-old">传统模式</span></div>
+      <div class="card-body">
+        贵州山区景区动辄几十公里，穿梭巴士是刚需。但现状：<br>
+        <span class="pain">线下纸质时刻表 → 站点难找 → 不知道下一班几分钟到 → 烈日/暴雨下干等20分钟 → 有时等来的车满座坐不上 → 有时空车跑，游客都堵在另一头</span>
+      </div>
+      <div class="card-quote">真实痛点："在山路上等了半小时大巴，终于来了发现满座，又等半小时，体力全耗在等车上了"</div>
+    </div>
+    <div class="vs-col"><div class="vs-line"></div><div class="vs-badge b2">07</div><div class="vs-line"></div></div>
+    <div class="card card-new" id="card-ai-bus" style="cursor: pointer; outline: 2px solid #3b82f6;" title="点击查看智能穿梭落地与对接方案">
+      <div class="card-head"><span class="card-emoji">🚐</span><span class="card-title">智能穿梭：实时到站 + 在线购票 + 动态调度</span><span class="card-tag tag-new">智能体模式</span></div>
+      <div class="card-body">
+        三层能力升级：<br>
+        <span class="hl">C端游客侧：</span>智能体实时显示"最近巴士站距您200米 → 下一班3分钟后到达 → 当前空座12个 → 一键购买车票"<br>
+        <span class="hl">B端调度侧：</span>基于客流热力预测，动态调整发车频率和路线——哪里人多就往哪里加车<br>
+        <span class="hl">跨景区接驳：</span>"从小七孔西门→荔波县城→大小井景区"的跨景区穿梭，智能体串联全域交通<br>
+        <span class="gain">游客"心中有数"不焦虑，景区巴士空座率下降40%，运力利用率大幅提升</span>
+      </div>
+      <div class="uplift"><div class="uplift-label">体验提升</div><div class="uplift-metrics"><div class="metric"><span class="metric-val">-70%</span><span class="metric-unit">等车焦虑</span></div><div class="metric"><span class="metric-val">-40%</span><span class="metric-unit">巴士空座率</span></div><div class="metric"><span class="metric-val">+35%</span><span class="metric-unit">运力利用率</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- S8 找厕所 -->
+  <div class="scene">
+    <div class="card card-old">
+      <div class="card-head"><span class="card-emoji">🚻</span><span class="card-title">找厕所崩溃：满山遍野找</span><span class="card-tag tag-old">传统模式</span></div>
+      <div class="card-body">
+        "厕所在哪？！" → 找指示牌（被树挡住） → 问工作人员（找不到人） → 好不容易找到排长队<br>
+        <span class="pain">带小孩家庭的"终极崩溃"，平均找厕所5-10分钟，旺季排队再加10分钟</span>
+      </div>
+    </div>
+    <div class="vs-col"><div class="vs-line"></div><div class="vs-badge b2">08</div><div class="vs-line"></div></div>
+    <div class="card card-new" id="card-ai-toilet" style="cursor: pointer; outline: 2px solid #3b82f6;" title="点击查看秒级定位落地与对接方案">
+      <div class="card-head"><span class="card-emoji">🧭</span><span class="card-title">秒级定位：不仅找到，还帮你选最优解</span><span class="card-tag tag-new">智能体模式</span></div>
+      <div class="card-body">
+        说"找厕所" → 3秒返回：<span class="hl">"前方80米洗手间·当前排队约3人(5分钟) → 建议：左侧200米无障碍洗手间·无人排队·有母婴室·有纸巾"</span><br>
+        <span class="gain">不仅告诉你在哪，还告诉"哪个不用排队、有没有纸"——这是杀手级口碑功能</span>
+      </div>
+      <div class="uplift"><div class="uplift-label">体验提升</div><div class="uplift-metrics"><div class="metric"><span class="metric-val">10x</span><span class="metric-unit">设施查找效率</span></div><div class="metric"><span class="metric-val">NPS+</span><span class="metric-unit">口碑裂变起点</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- S9 餐饮决策 -->
+  <div class="scene">
+    <div class="card card-old">
+      <div class="card-head"><span class="card-emoji">🍜</span><span class="card-title">景区吃饭：贵且踩雷</span><span class="card-tag tag-old">传统模式</span></div>
+      <div class="card-body">
+        走了两小时饿了 → 路边随便找一家 → 价格虚高 → 味道踩雷 → 或者只能啃自带干粮<br>
+        <span class="pain">"景区餐饮=又贵又难吃"是国民共识，游客宁愿饿着也不敢消费</span>
+      </div>
+    </div>
+    <div class="vs-col"><div class="vs-line"></div><div class="vs-badge b2">09</div><div class="vs-line"></div></div>
+    <div class="card card-new" id="card-ai-food" style="cursor: pointer; outline: 2px solid #3b82f6;" title="点击查看餐饮推荐落地与对接方案">
+      <div class="card-head"><span class="card-emoji">🍲</span><span class="card-title">精准餐饮推荐 + 官方特惠</span><span class="card-tag tag-new">智能体模式</span></div>
+      <div class="card-body">
+        检测到步行2小时+临近饭点 → 主动推荐：<span class="hl">"前方300米布依族酸汤鱼·游客评分4.8·智能体专属套餐88元(原价128元)·提前下单到店即食免排队"</span><br>
+        <span class="gain">官方认证餐饮 + 智能体专属价 + 到店免排队，打破"景区餐饮不敢吃"的心理壁垒</span>
+      </div>
+      <div class="uplift"><div class="uplift-label">体验提升</div><div class="uplift-metrics"><div class="metric"><span class="metric-val">+120%</span><span class="metric-unit">园内餐饮消费</span></div><div class="metric"><span class="metric-val">4.8</span><span class="metric-unit">官方认证评分</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- S10 突发状况 -->
+  <div class="scene">
+    <div class="card card-old">
+      <div class="card-head"><span class="card-emoji">⛈️</span><span class="card-title">突发靠运气：被动等广播</span><span class="card-tag tag-old">传统模式</span></div>
+      <div class="card-body">
+        暴雨突至 → 溯溪项目临时关闭 → 广播信号差听不到 → 孩子走散只能喊<br>
+        <span class="pain">安全隐患大，焦虑飙升，投诉涌向12345政府平台，景区口碑受损严重</span>
+      </div>
+    </div>
+    <div class="vs-col"><div class="vs-line"></div><div class="vs-badge b2">10</div><div class="vs-line"></div></div>
+    <div class="card card-new" id="card-ai-emergency" style="cursor: pointer; outline: 2px solid #3b82f6;" title="点击查看突发状况预判落地与对接方案">
+      <div class="card-head"><span class="card-emoji">🛡️</span><span class="card-title">AI预判 + 主动干预 + 投诉内化</span><span class="card-tag tag-new">智能体模式</span></div>
+      <div class="card-body">
+        <span class="hl">天气预警：</span>融合高德+省气象局数据，提前30分钟推送"即将降雨，最近避雨点距您300米"<br>
+        <span class="hl">路线自愈：</span>溯溪关闭 → 自动修正路线绕行，用户无感切换<br>
+        <span class="hl">舆情前置：</span>AI识别游客对话中的负面情绪关键词，生成预警报告推送工作人员，<span class="gain">投诉留在体系内不流向12345</span>
+      </div>
+      <div class="uplift"><div class="uplift-label">体验提升</div><div class="uplift-metrics"><div class="metric"><span class="metric-val">-60%</span><span class="metric-unit">外部投诉</span></div><div class="metric"><span class="metric-val">30min</span><span class="metric-unit">风险预判提前量</span></div><div class="metric"><span class="metric-val">秒级</span><span class="metric-unit">路线自动修正</span></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PHASE 3: 行后 ============ -->
+<div class="phase">
+  <div class="phase-header">
+    <div class="phase-icon p3">3</div>
+    <div class="phase-info"><h2>PHASE 3 · 行后留存</h2><div class="desc">离开景区后 — 社交传播 → 跨景区联动 → 全域复购</div></div>
+  </div>
+
+  <!-- S11 社交传播 -->
+  <div class="scene">
+    <div class="card card-old">
+      <div class="card-head"><span class="card-emoji">👋</span><span class="card-title">出园即断联：自己修图1小时</span><span class="card-tag tag-old">传统模式</span></div>
+      <div class="card-body">
+        出景区 → 关掉所有App → 自己修图剪视频（1-2小时） → 发个朋友圈 → 和景区再无联系<br>
+        <span class="pain">景区与游客零复联，无法促成二次传播和复购，用户终身价值归零</span>
+      </div>
+    </div>
+    <div class="vs-col"><div class="vs-line"></div><div class="vs-badge b3">11</div><div class="vs-line"></div></div>
+    <div class="card card-new" id="card-ai-photo-share" style="cursor: pointer; outline: 2px solid #3b82f6;" title="点击查看AI旅拍落地与对接方案">
+      <div class="card-head"><span class="card-emoji">🎬</span><span class="card-title">AI旅拍一键出片：社交货币制造机</span><span class="card-tag tag-new">智能体模式</span></div>
+      <div class="card-body">
+        游玩结束 → AI自动根据游览轨迹生成精美Vlog/大片 → <span class="hl">一键分享朋友圈，自带"小七孔官方智能伴游"水印</span><br>
+        旺季打卡难？AI智能P图去除路人，合成专属空镜大片<br>
+        <span class="gain">零门槛创作，每个游客都是景区的"野生代言人"，带来裂变传播</span>
+      </div>
+      <div class="uplift"><div class="uplift-label">体验提升</div><div class="uplift-metrics"><div class="metric"><span class="metric-val">+200%</span><span class="metric-unit">社交传播量</span></div><div class="metric"><span class="metric-val">0</span><span class="metric-unit">创作门槛</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- S12 跨景区 -->
+  <div class="scene">
+    <div class="card card-old">
+      <div class="card-head"><span class="card-emoji">🗺️</span><span class="card-title">行程断裂：每到一个景区重新搜</span><span class="card-tag tag-old">传统模式</span></div>
+      <div class="card-body">
+        小七孔玩完 → 明天去黄果树 → 重新打开携程搜 → 重新做攻略 → 交通怎么走？住哪里？从头再来<br>
+        <span class="pain">"查景区用A软件，订酒店用B软件"，每换一个目的地，体验割裂重来一遍</span>
+      </div>
+    </div>
+    <div class="vs-col"><div class="vs-line"></div><div class="vs-badge b3">12</div><div class="vs-line"></div></div>
+    <div class="card card-new">
+      <div class="card-head"><span class="card-emoji">🌐</span><span class="card-title">黄小西矩阵联动：全域游无缝衔接</span><span class="card-tag tag-new">智能体模式</span></div>
+      <div class="card-body">
+        小七孔游完 → 智能体主动推荐：<span class="hl">"您已完成小七孔之旅！基于您的亲子游偏好，推荐明天体验黄果树瀑布（车程2.5h），已为您匹配亲子友好酒店"</span><br>
+        点击即跳转至黄果树智能体，<span class="hl">带着用户画像记忆（亲子/预算/偏好）无缝交接</span><br>
+        <span class="gain">黄果树-小七孔-西江千户苗寨"金三角"联动，从单景区消费变为贵州全域游消费</span>
+      </div>
+      <div class="uplift"><div class="uplift-label">体验提升</div><div class="uplift-metrics"><div class="metric"><span class="metric-val">+25%</span><span class="metric-unit">跨景区复购</span></div><div class="metric"><span class="metric-val">3x</span><span class="metric-unit">贵州游人均天数</span></div><div class="metric"><span class="metric-val">全域</span><span class="metric-unit">消灭行程断裂</span></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Summary ============ -->
+<div class="summary">
+  <div class="summary-head">
+    <h2>双轮驱动：用户体验爽感 × 景区经营增长</h2>
+    <p>黄小西AI智能体不是一个工具，而是景区的"数字化经营操作系统"</p>
+  </div>
+  <div class="summary-body">
+    <div class="summary-col user">
+      <h3>用户体验革命 — 六个"从...到..."</h3>
+      <div class="s-item"><span class="s-dot blue"></span><span>从<b>"五App拼攻略"</b>到<b>"一个对话框3分钟搞定"</b> — 行前决策效率提升10倍</span></div>
+      <div class="s-item"><span class="s-dot blue"></span><span>从<b>"到了景区关高德"</b>到<b>"全程不离手的AI伴游"</b> — 行中活跃时长从5分钟→2-6小时</span></div>
+      <div class="s-item"><span class="s-dot blue"></span><span>从<b>"花2000元请私导"</b>到<b>"AI零成本沉浸讲解"</b> — 日更实况让每次来都有新鲜感</span></div>
+      <div class="s-item"><span class="s-dot blue"></span><span>从<b>"烈日下干等穿梭车"</b>到<b>"实时到站+空座预报+一键购票"</b> — 等车焦虑下降70%</span></div>
+      <div class="s-item"><span class="s-dot blue"></span><span>从<b>"满山找厕所"</b>到<b>"秒级定位+排队预判+有没有纸"</b> — 刚需痛点秒解</span></div>
+      <div class="s-item"><span class="s-dot blue"></span><span>从<b>"单景区走马观花"</b>到<b>"贵州全域无缝智能游"</b> — 黄小西矩阵消灭行程断裂</span></div>
+    </div>
+    <div class="summary-col biz">
+      <h3>景区经营升级 — 六大核心贡献</h3>
+      <div class="s-item"><span class="s-dot teal"></span><span><b>二销收入飙升</b> — 场景化推荐使转化率从3-5%提升至15-20%，游客客单价翻倍</span></div>
+      <div class="s-item"><span class="s-dot teal"></span><span><b>穿梭车降本增效</b> — 动态调度让空座率下降40%，运力利用率提升35%，减少无效发车</span></div>
+      <div class="s-item"><span class="s-dot teal"></span><span><b>投诉内化闭环</b> — 舆情AI前置干预，12345外部投诉预期下降60%+，口碑护城河</span></div>
+      <div class="s-item"><span class="s-dot teal"></span><span><b>数据驱动运营</b> — 智能日报 + 客流预测 + 动态调度 + 后勤监管，告别"盲目管理"</span></div>
+      <div class="s-item"><span class="s-dot teal"></span><span><b>全域流量获取</b> — 高德日活7000万+池，官方渠道购票降低对OTA的佣金依赖</span></div>
+      <div class="s-item"><span class="s-dot teal"></span><span><b>全国可复制标杆</b> — 底座标准化+内容差异化，成为高德景区智能体的通用ISV模式</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Scale Vision ============ -->
+<div class="scale">
+  <h2>规模化路径：从小七孔试点到全国景区通用方案</h2>
+  <div class="scale-flow">
+    <div class="scale-node sn-1">荔波小七孔<span class="scale-sub">试点验证 · 跑通全链路</span></div>
+    <div class="scale-arrow">→</div>
+    <div class="scale-node sn-2">黄小西矩阵<span class="scale-sub">黄果树 + 西江 · 省内联动</span></div>
+    <div class="scale-arrow">→</div>
+    <div class="scale-node sn-3">贵州全省<span class="scale-sub">联合省文旅厅 · 4A+景区</span></div>
+    <div class="scale-arrow">→</div>
+    <div class="scale-node sn-4">全国输出<span class="scale-sub">高德景区智能体平台 · ISV生态</span></div>
+  </div>
+</div>
+
+<div class="footer">黄小西景区AI智能体 × 高德地图 · 用户全旅程体验对比 · 2026年4月<br>以荔波小七孔为首个试点 — 华创云信 × 高德深度合作产品方案</div>
+
+</div>
+  
+<!-- Inline Detail Panel -->
+<div class="inline-detail-panel" id="detailDrawer">
+  <div class="drawer-header">
+    <h3 id="drawerTitle">功能落地与对接方案</h3>
+    <button class="drawer-close" id="drawerClose">&times;</button>
+  </div>
+  <div class="drawer-content" id="drawerContent">
+    <!-- 内容将通过 JS 动态注入 -->
+  </div>
+</div>
+</div> <!-- End of main-wrapper -->
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const cardPlanning = document.getElementById('card-ai-planning');
+    const cardHook = document.getElementById('card-ai-hook');
+    const cardParking = document.getElementById('card-ai-parking');
+    const cardWelcome = document.getElementById('card-ai-welcome');
+    const cardGuide = document.getElementById('card-ai-guide');
+    const cardPhoto = document.getElementById('card-ai-photo');
+    const cardBus = document.getElementById('card-ai-bus');
+    const cardToilet = document.getElementById('card-ai-toilet');
+    const cardFood = document.getElementById('card-ai-food');
+    const cardEmergency = document.getElementById('card-ai-emergency');
+    const cardPhotoShare = document.getElementById('card-ai-photo-share');
+    
+    const drawer = document.getElementById('detailDrawer');
+    const closeBtn = document.getElementById('drawerClose');
+    const drawerTitle = document.getElementById('drawerTitle');
+    const drawerContent = document.getElementById('drawerContent');
+
+    const contentPlanning = `
+      <div class="drawer-section">
+        <h4>1. 落地高德页面位置</h4>
+        <p>可放置在高德地图的“景区详情页”或“搜索结果页”的显著位置。</p>
+        <img src="./assets/img1.png" alt="高德页面位置参考" class="drawer-img">
+      </div>
+      <div class="drawer-section">
+        <h4>2. 对接工作与UI要求</h4>
+        <ul>
+          <li><strong>问答Agent对接：</strong>需要高德和景区智能体做问答Agent层面的对接工作，实现对话式交互。</li>
+          <li><strong>UI样式定制：</strong>需要高德严格以景区智能体的UI要求样式来实现，确保体验的一致性。</li>
+        </ul>
+        <p>UI效果参考如下：</p>
+        <img src="./assets/img2.png" alt="UI参考2" class="drawer-img">
+        <img src="./assets/img3.png" alt="UI参考3" class="drawer-img">
+        <img src="./assets/img4.png" alt="UI参考4" class="drawer-img">
+      </div>
+    `;
+
+    const contentHook = `
+      <div class="drawer-section">
+        <h4>1. 行中特权心智预埋</h4>
+        <p>在 POI 页等显眼位置展示解锁钩子，引导用户到达景区后使用高德地图获取 AI 伴游服务。</p>
+        <img src="./assets/img2-1.png" alt="行中特权心智预埋" class="drawer-img">
+      </div>
+    `;
+
+    const contentParking = `
+      <div class="drawer-section">
+        <h4>1. 落地高德页面位置</h4>
+        <p><strong>导航过程中页面：</strong>在用户导航前往景区的途中（例如距目的地 5km 或预计 15 分钟到达时）以浮层或语音播报形式主动推送。<br>
+        <strong>搜索 POI 页面：</strong>当用户搜索“小七孔停车场”时，在搜索结果卡片直接透出车位情况及智能导引建议。</p>
+      </div>
+      <div class="drawer-section">
+        <h4>2. 必要的数据对接</h4>
+        <ul>
+          <li><strong>景区数据源：</strong>需要景区智能体提供各停车场的<strong>实时剩余车位数量</strong>、停车场饱和度阈值以及备选停车场推荐逻辑。</li>
+          <li><strong>高德数据源：</strong>需要高德开放用户的<strong>预计到达时间（ETA）</strong>、距目的地距离、实时路况拥堵指数等数据，以便在最佳时机触发推送。</li>
+        </ul>
+      </div>
+    `;
+
+    const contentWelcome = `
+      <div class="drawer-section">
+        <h4>1. 落地高德页面位置</h4>
+        <p><strong>行中模式首页/弹窗：</strong>当 LBS 检测到用户刚刚进入景区电子围栏区域时，在当前活跃的地图页面弹出欢迎气泡或全屏/半屏卡片。<br>
+        <strong>景区智能体首屏：</strong>作为打开伴游服务后的首个强触达信息。</p>
+      </div>
+      <div class="drawer-section">
+        <h4>2. 必要的数据对接</h4>
+        <ul>
+          <li><strong>LBS 与地理围栏：</strong>依赖高德提供的高精度 LBS 定位数据和景区大门/入口处的地理围栏事件（Geofence Enter）。</li>
+          <li><strong>景区实时数据：</strong>当前景区的实时客流舒适度、推荐游览路线数据（基于入园口动态计算）。</li>
+        </ul>
+      </div>
+    `;
+
+    const contentGuide = `
+      <div class="drawer-section">
+        <h4>1. 落地高德页面位置</h4>
+        <p><strong>地图实景伴游/步行导航页：</strong>当用户靠近某个具体景点时，在地图页面底部弹出讲解卡片（浮层），并伴随语音提示。<br>
+        <strong>景区详情页-地图气泡：</strong>地图上的 POI 点标展示特殊的“讲解”气泡样式。</p>
+      </div>
+      <div class="drawer-section">
+        <h4>2. 必要的数据对接</h4>
+        <ul>
+          <li><strong>微观位置触发：</strong>高德的精准定位，判断用户距离具体景点 POI 在 50 米范围内。</li>
+          <li><strong>动态内容流：</strong>景区提供的每日更新实况（如“降雨后水量大”、“花期正盛”），以及专业的语音讲解音频/文本流。</li>
+        </ul>
+      </div>
+    `;
+
+    const contentPhoto = `
+      <div class="drawer-section">
+        <h4>1. 落地高德页面位置</h4>
+        <p><strong>景点 POI 详情页/打卡面板：</strong>在查看某热门景点时，嵌入“最佳机位推荐”模块。<br>
+        <strong>行中实时推送气泡：</strong>当用户前往拥堵打卡点途中，提前通过气泡或语音推送冷门替代机位。</p>
+      </div>
+      <div class="drawer-section">
+        <h4>2. 必要的数据对接</h4>
+        <ul>
+          <li><strong>实时人流热力图：</strong>高德或景区提供的各子景点当前客流拥挤度（例如 8/10）及未来 1-2 小时客流预测趋势。</li>
+          <li><strong>知识库数据：</strong>景区智能体中预置的“最佳摄影机位坐标”、“冷门绝佳机位”、“光影时间表”等结构化知识。</li>
+        </ul>
+      </div>
+    `;
+
+    const contentBus = `
+      <div class="drawer-section">
+        <h4>1. 落地高德页面位置</h4>
+        <p><strong>景区内交通/路线规划页：</strong>当用户在园区内查询两点间路线时，首推智能穿梭巴士方案。<br>
+        <strong>穿梭车 POI 站点卡片：</strong>点击地图上的巴士站点，展开显示该站点的实时车辆班次、购票入口。</p>
+      </div>
+      <div class="drawer-section">
+        <h4>2. 必要的数据对接</h4>
+        <ul>
+          <li><strong>景区交通调度系统：</strong>获取穿梭巴士的实时 GPS 位置、车辆载客状态（剩余空座）、发车时刻表。</li>
+          <li><strong>交易与核销接口：</strong>对接景区的在线购票 API，实现“一键购买车票”并在高德内完成订单闭环与二维码核销。</li>
+        </ul>
+      </div>
+    `;
+
+    const contentToilet = `
+      <div class="drawer-section">
+        <h4>1. 落地高德页面位置</h4>
+        <p><strong>“搜周边”快捷入口：</strong>在地图搜索框下方的快捷金刚区，强化“找厕所”功能。<br>
+        <strong>语音助手/对话面板：</strong>用户通过语音呼出或在问答 Agent 中输入“找厕所”时，直接返回结构化结果并拉起步行导航。</p>
+      </div>
+      <div class="drawer-section">
+        <h4>2. 必要的数据对接</h4>
+        <ul>
+          <li><strong>用户位置与导航算法：</strong>高德计算用户到周边所有公厕的实际步行距离和耗时。</li>
+          <li><strong>设施物联网（IoT）数据：</strong>景区需提供智慧厕所的实时数据（如：排队人数监测、是否有纸巾、无障碍/母婴室状态），供 Agent 进行最优解决策。</li>
+        </ul>
+      </div>
+    `;
+
+    const contentFood = `
+      <div class="drawer-section">
+        <h4>1. 落地高德页面位置</h4>
+        <p><strong>情境化主动推送面板：</strong>在临近饭点（如 11:30）且用户处于行中活跃状态时，在页面上方或伴游助手中弹出。<br>
+        <strong>美食推荐专区：</strong>景区内搜美食的结果页，优先置顶展示“智能体专属套餐”。</p>
+      </div>
+      <div class="drawer-section">
+        <h4>2. 必要的数据对接</h4>
+        <ul>
+          <li><strong>用户行为上下文：</strong>高德记录的游玩时长（如步行 2 小时+）及当前时间节点。</li>
+          <li><strong>商户系统与库存：</strong>对接餐饮商家的订单系统，获取官方认证评分、特惠套餐库存，并实现“在线点单-到店免排队”的交易闭环数据流。</li>
+        </ul>
+      </div>
+    `;
+
+    const contentEmergency = `
+      <div class="drawer-section">
+        <h4>1. 落地高德页面位置</h4>
+        <p><strong>全局红色预警横幅：</strong>当突发状况发生时，在所有活跃的高德地图和伴游页面顶部强制展示预警 Banner。<br>
+        <strong>路线自愈弹窗：</strong>在导航路线上，当某节点关闭时，弹出路线已自动重新规划的提示。</p>
+      </div>
+      <div class="drawer-section">
+        <h4>2. 必要的数据对接</h4>
+        <ul>
+          <li><strong>气象与灾害接口：</strong>高德与省/地方气象局数据的深度融合，获取分钟级/百米级的短临降雨预报。</li>
+          <li><strong>景区应急指挥系统：</strong>景区项目临时关闭、开放状态的实时接口；以及高德将收集到的“负面情绪关键词”回传至景区客诉/安保系统的通路。</li>
+        </ul>
+      </div>
+    `;
+
+    const contentPhotoShare = `
+      <div class="drawer-section">
+        <h4>1. 落地高德页面位置</h4>
+        <p><strong>行程结束页/足迹页：</strong>用户离开景区或结束导航时弹出的“游玩总结”页面。<br>
+        <strong>个人中心-我的旅历：</strong>作为游玩后的回忆资产，提供生成 AI 大片的入口。</p>
+      </div>
+      <div class="drawer-section">
+        <h4>2. 必要的数据对接</h4>
+        <ul>
+          <li><strong>游览轨迹数据：</strong>高德授权记录的游客当天游玩路线、打卡点时间戳。</li>
+          <li><strong>第三方 AI 视觉 Agent 接入：</strong><strong>【重点】</strong>我们需要接通专业的图像/视频生成 Agent（如类似“游浙里”小程序中使用的高质量 AI 生成模型），将用户上传的素材与景区提供的优质底图进行融合、P 图去人、合成 Vlog。<strong>要求使用高级大模型，拒绝劣质生硬的 AI 换脸模板</strong>，以确保社交分享的出片效果。</li>
+        </ul>
+      </div>
+    `;
+
+    const openDrawer = (title, content, element) => {
+      drawerTitle.textContent = title;
+      drawerContent.innerHTML = content;
+      
+      document.body.classList.add('detail-mode');
+      
+      document.querySelectorAll('.phase.active, .scene.active').forEach(el => {
+        el.classList.remove('active');
+      });
+      
+      if(element) {
+        const scene = element.closest('.scene');
+        const phase = element.closest('.phase');
+        if(scene) {
+          scene.classList.add('active');
+        }
+        if(phase) phase.classList.add('active');
+      }
+    };
+
+    const attachEvent = (element, title, content) => {
+      if(element) {
+        element.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openDrawer(title, content, element);
+        });
+      }
+    };
+
+    attachEvent(cardPlanning, 'AI一站式规划落地方案', contentPlanning);
+    attachEvent(cardHook, '行中特权心智预埋方案', contentHook);
+    attachEvent(cardParking, '智能停车导引落地方案', contentParking);
+    attachEvent(cardWelcome, '导游主动迎接落地方案', contentWelcome);
+    attachEvent(cardGuide, '沉浸式伴游落地方案', contentGuide);
+    attachEvent(cardPhoto, 'AI机位推荐落地方案', contentPhoto);
+    attachEvent(cardBus, '智能穿梭落地方案', contentBus);
+    attachEvent(cardToilet, '秒级找厕所落地方案', contentToilet);
+    attachEvent(cardFood, '餐饮推荐落地方案', contentFood);
+    attachEvent(cardEmergency, '突发状况预判落地方案', contentEmergency);
+    attachEvent(cardPhotoShare, 'AI旅拍一键出片落地方案', contentPhotoShare);
+
+    const closeDrawer = () => {
+      document.body.classList.remove('detail-mode');
+      document.querySelectorAll('.phase.active, .scene.active').forEach(el => {
+        el.classList.remove('active');
+      });
+    };
+
+    if(closeBtn) closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeDrawer();
+    });
+    
+    document.addEventListener('click', (e) => {
+      if (document.body.classList.contains('detail-mode')) {
+        const isClickInsidePanel = drawer.contains(e.target);
+        const isClickInsideCard = e.target.closest('.card-new');
+        if (!isClickInsidePanel && !isClickInsideCard) {
+          closeDrawer();
+        }
+      }
+    });
+  });
+</script>
+</body>
+</html>
